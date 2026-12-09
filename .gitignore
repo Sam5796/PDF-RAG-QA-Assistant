@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Generated vector index (rebuild it from data/)
+vectorstore/
+
+# Python and Jupyter clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Editor settings
+.vscode/
