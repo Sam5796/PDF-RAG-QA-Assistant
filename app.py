@@ -11,7 +11,13 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 # ---------- 1. Environment ----------
-load_dotenv(os.path.expanduser("~/.env"), override=True)
+load_dotenv(os.path.expanduser("~/.env"), override=True)   # local: reads ~/.env
+
+try:                                                         # cloud: reads Streamlit Secrets
+    if "GROQ_API_KEY" in st.secrets:
+        os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+except Exception:
+    pass                                                     # no secrets file locally → ignore
 
 # ---------- 2. Models (loaded once, cached) ----------
 @st.cache_resource

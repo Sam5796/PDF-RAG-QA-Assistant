@@ -1,3 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
 streamlit==1.68.0
 python-dotenv==1.2.4
 langchain-core==1.8.5
