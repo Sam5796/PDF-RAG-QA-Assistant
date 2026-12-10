@@ -1,5 +1,5 @@
 # PDF RAG Q&A Assistant
-
+**Live demo:** https://pdf-rag--question-answer.streamlit.app
 Upload a PDF and ask questions about it. Answers come **only** from the document. If a question is outside the PDF's content, the assistant replies:
 
 > *"Sorry, it is beyond the scope of the PDF."*
