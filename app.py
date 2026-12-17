@@ -3,10 +3,8 @@ import tempfile
 import streamlit as st
 from dotenv import load_dotenv
 from langchain_huggingface import HuggingFaceEmbeddings
+from src import ingestion
 from langchain_groq import ChatGroq
-from langchain_community.document_loaders import PDFPlumberLoader
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_qdrant import QdrantVectorStore
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
@@ -38,18 +36,11 @@ def build_vectorstore(file_bytes):
         tmp.write(file_bytes)
         pdf_path = tmp.name
 
-    docs = PDFPlumberLoader(pdf_path).load()                 # Load
+    docs = ingestion.load_pdf(pdf_path)                           # Load
     os.remove(pdf_path)
 
-    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
-    chunks = splitter.split_documents(docs)                  # Split
-
-    vectorstore = QdrantVectorStore.from_documents(          # Embed + store
-        chunks,
-        embedding=embeddings,
-        location=":memory:",
-        collection_name="uploaded_pdf"
-    )
+    chunks = ingestion.split_documents(docs)                      # Split
+    vectorstore = ingestion.build_vectorstore(chunks, embeddings) # Embed + store
     return vectorstore, len(docs), len(chunks)
 
 # ---------- 4. Prompt, parser, chain ----------
