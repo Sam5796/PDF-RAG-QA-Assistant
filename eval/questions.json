@@ -1,0 +1,27 @@
+[
+  {
+    "question": "A refrigerated shipment arrived at 11°C. What should we do?",
+    "source": "SOP-CC-001_Cold_Chain.pdf",
+    "evidence": "Above 10°C"
+  },
+  {
+    "question": "How long is a Return Authorization number valid?",
+    "source": "SOP-RET-002_Returns.docx",
+    "evidence": "valid for 14 calendar days"
+  },
+  {
+    "question": "What will warehouse supervisor do if there is a reasonable possibility of serious harm and threat?",
+    "source": "SOP-REC-003_Recalls.pdf",
+    "evidence": "Reasonable probability"
+  },
+  {
+    "question": "We think some Oxavane tablets were stolen. What needs to be done?",
+    "source": "SOP-CS-004_Controlled_Substances.docx",
+    "evidence": "DEA Form 106"
+  },
+  {
+    "question": "Is HR-99103-02 a refrigerated or frozen product?",
+    "source": "SOP-CC-001_Cold_Chain.pdf",
+    "evidence": "HR-99103-02"
+  }
+]
