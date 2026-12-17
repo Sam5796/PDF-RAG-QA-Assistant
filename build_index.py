@@ -1,0 +1,10 @@
+from langchain_huggingface import HuggingFaceEmbeddings
+from src import ingestion
+
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+
+docs = ingestion.load_folder("data/halden_ridge")
+chunks = ingestion.split_documents(docs)       # split docs into chunks
+vectorstore = ingestion.save_vectorstore(chunks, embeddings)  # save chunks to disk
+
+print(len(docs), "documents,", len(chunks), "chunks saved")

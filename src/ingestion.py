@@ -1,12 +1,28 @@
+import os
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
+from langchain_community.document_loaders import Docx2txtLoader
 
 
 # 1. Load: PDF file -> one document per page
 def load_pdf(pdf_path):
     return PDFPlumberLoader(pdf_path).load()
 
+# 1.1 Load: Word File -> One document for whole file
+def load_docx(docx_path):
+    return Docx2txtLoader(docx_path).load()
+
+# 1.2 Load: every file in a folder -> one combined list
+def load_folder(folder_path):
+    all_docs = []
+    for filename in sorted(os.listdir(folder_path)):
+        path = os.path.join(folder_path, filename)
+        if filename.endswith(".pdf"):
+            all_docs.extend(load_pdf(path)) # load the PDF and add its pages to all_docs
+        elif filename.endswith(".docx"):
+            all_docs.extend(load_docx(path)) # load the Word file and add it to all_docs
+    return all_docs
 
 # 2. Split: pages -> chunks
 def split_documents(docs):
@@ -21,4 +37,14 @@ def build_vectorstore(chunks, embeddings):
         embedding=embeddings,
         location=":memory:",
         collection_name="uploaded_pdf"
+    )
+
+# 3.1 Embed + store on disk: chunks -> saved Qdrant index
+def save_vectorstore(chunks, embeddings):
+    return QdrantVectorStore.from_documents(
+        chunks,
+        embedding=embeddings,
+        path="vectorstore/halden_ridge",
+        collection_name="halden_ridge",
+        force_recreate=True
     )
