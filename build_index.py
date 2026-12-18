@@ -4,6 +4,7 @@ from src import ingestion
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
 docs = ingestion.load_folder("data/halden_ridge")
+docs = ingestion.add_metadata(docs, "data/halden_ridge/catalog.json")
 chunks = ingestion.split_documents(docs)       # split docs into chunks
 vectorstore = ingestion.save_vectorstore(chunks, embeddings)  # save chunks to disk
 

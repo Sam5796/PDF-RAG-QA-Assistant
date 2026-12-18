@@ -1,8 +1,10 @@
 import os
+import json
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
 from langchain_community.document_loaders import Docx2txtLoader
+
 
 
 # 1. Load: PDF file -> one document per page
@@ -23,6 +25,15 @@ def load_folder(folder_path):
         elif filename.endswith(".docx"):
             all_docs.extend(load_docx(path)) # load the Word file and add it to all_docs
     return all_docs
+
+# 1.3 Metadata: attach catalog info (doc_id, title, access...) to every document
+def add_metadata(docs, catalog_path):
+    with open(catalog_path, encoding="utf-8") as f:
+        catalog = json.load(f)
+    for doc in docs:
+        filename = os.path.basename(doc.metadata["source"])
+        doc.metadata.update(catalog[filename])
+    return docs
 
 # 2. Split: pages -> chunks
 def split_documents(docs):
