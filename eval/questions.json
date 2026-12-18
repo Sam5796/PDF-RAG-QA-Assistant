@@ -1,27 +1,26 @@
 [
-  {
-    "question": "A refrigerated shipment arrived at 11°C. What should we do?",
-    "source": "SOP-CC-001_Cold_Chain.pdf",
-    "evidence": "Above 10°C"
-  },
-  {
-    "question": "How long is a Return Authorization number valid?",
-    "source": "SOP-RET-002_Returns.docx",
-    "evidence": "valid for 14 calendar days"
-  },
-  {
-    "question": "What will warehouse supervisor do if there is a reasonable possibility of serious harm and threat?",
-    "source": "SOP-REC-003_Recalls.pdf",
-    "evidence": "Reasonable probability"
-  },
-  {
-    "question": "We think some Oxavane tablets were stolen. What needs to be done?",
-    "source": "SOP-CS-004_Controlled_Substances.docx",
-    "evidence": "DEA Form 106"
-  },
-  {
-    "question": "Is HR-99103-02 a refrigerated or frozen product?",
-    "source": "SOP-CC-001_Cold_Chain.pdf",
-    "evidence": "HR-99103-02"
-  }
+  {"question": "A refrigerated shipment arrived at 11°C. What should we do?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "Above 10°C"},
+  {"question": "How long is a Return Authorization number valid?", "source": "SOP-RET-002_Returns.docx", "evidence": "valid for 14 calendar days"},
+  {"question": "What will warehouse supervisor do if there is a reasonable possibility of serious harm and threat?", "source": "SOP-REC-003_Recalls.pdf", "evidence": "Reasonable probability"},
+  {"question": "We think some Oxavane tablets were stolen. What needs to be done?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "DEA Form 106"},
+  {"question": "Is HR-99103-02 a refrigerated or frozen product?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "HR-99103-02"},
+
+  {"question": "How quickly do we need to move a cold shipment after the truck is unloaded?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "within 15 minutes of unloading"},
+  {"question": "A frozen product thawed a little. Can we just put it back in the freezer?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "Thawed product"},
+  {"question": "Can my warehouse supervisor release a lot that's on quarantine hold?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "Only QA may release"},
+  {"question": "How many years do we keep temperature logger data?", "source": "SOP-CC-001_Cold_Chain.pdf", "evidence": "data logger records for 6 years"},
+
+  {"question": "A customer ordered the wrong item by mistake. How much credit do they get?", "source": "SOP-RET-002_Returns.docx", "evidence": "Customer ordered in error"},
+  {"question": "A customer sent back an unopened insulin pen. Can we restock it?", "source": "SOP-RET-002_Returns.docx", "evidence": "can never go back into stock"},
+  {"question": "Who has to approve a $30,000 credit?", "source": "SOP-RET-002_Returns.docx", "evidence": "Finance Director"},
+  {"question": "A return package showed up with no RA number. What do I do?", "source": "SOP-RET-002_Returns.docx", "evidence": "without a valid RA number"},
+
+  {"question": "How often do we practice recalls?", "source": "SOP-REC-003_Recalls.pdf", "evidence": "mock recall twice a year"},
+  {"question": "Does a customer need an RA number to send back recalled product?", "source": "SOP-REC-003_Recalls.pdf", "evidence": "do not need a Return Authorization"},
+  {"question": "A pharmacy hasn't answered our recall notice. What's the follow-up?", "source": "SOP-REC-003_Recalls.pdf", "evidence": "do not reply again after 2"},
+
+  {"question": "Can the Macon warehouse keep controlled drugs?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "Macon may not receive"},
+  {"question": "Where do we quarantine a refrigerated controlled drug after a temperature problem?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "vault refrigerator, never in the general"},
+  {"question": "What paperwork is needed to destroy controlled substances?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "DEA Form 41"},
+  {"question": "What did the March audit find at the Reno site?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "removed 3 days late"}
 ]
