@@ -1,11 +1,16 @@
 import json
 from langchain_huggingface import HuggingFaceEmbeddings
 from src import retrieval
+from src import ingestion
 
 K = 4
 
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 vectorstore = retrieval.open_vectorstore(embeddings)
+
+# BM25 needs the chunk text itself, so rebuild the same 24 chunks (fast, no embedding)
+chunks = ingestion.split_documents(ingestion.load_folder("data/halden_ridge"))
+bm25 = retrieval.build_bm25(chunks)
 
 with open("eval/questions.json", encoding="utf-8") as f:
     questions = json.load(f)
@@ -27,11 +32,14 @@ hits = 0
 rr_total = 0
 
 for q in questions:
-    results = vectorstore.similarity_search(q["question"], k=24)   # rank every chunk
+    # Version 2 (vector only, Hit@4 85%, MRR 0.66):
+    # results = vectorstore.similarity_search(q["question"], k=24)
+    # Version 3 (hybrid: vector + BM25 + RRF):
+    results = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=24, fetch_k=24)
     rank = None
     for rank_no, doc in enumerate(results, start=1):
         if q["evidence"] in doc.page_content:
-            rank = rank_no
+            rank = rank_no 
             break
     if rank is not None and rank <= K:
         hits += 1
