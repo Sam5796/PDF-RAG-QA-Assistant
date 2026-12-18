@@ -11,4 +11,3 @@ def rerank(reranker, question, docs, k=4):
     ranked = sorted(zip(docs, scores), key=lambda x: x[1], reverse=True)
     return [d for d, s in ranked[:k]]
 
-

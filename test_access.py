@@ -1,0 +1,18 @@
+from langchain_huggingface import HuggingFaceEmbeddings
+from src import ingestion, retrieval
+
+# 1. Open the saved vector index (same embedding model it was built with)
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+vectorstore = retrieval.open_vectorstore(embeddings)
+
+# 2. Rebuild the chunks WITH metadata, so BM25 can check each chunk's access label
+docs = ingestion.add_metadata(ingestion.load_folder("data/halden_ridge"), "data/halden_ridge/catalog.json")
+chunks = ingestion.split_documents(docs)
+bm25 = retrieval.build_bm25(chunks)
+
+# 3. Ask the same question once per role, and show which documents come back
+question = "We think some Oxavane tablets were stolen. What needs to be done?"
+for role, allowed in retrieval.ROLE_ACCESS.items():
+    results = retrieval.hybrid_search(vectorstore, bm25, chunks, question, k=4, allowed=allowed)
+    print(role, "->", [d.metadata["doc_id"] for d in results])
+    
