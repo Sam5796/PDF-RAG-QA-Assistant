@@ -2,6 +2,7 @@ import json
 from langchain_huggingface import HuggingFaceEmbeddings
 from src import retrieval
 from src import ingestion
+from src import reranking
 
 K = 4
 
@@ -11,6 +12,9 @@ vectorstore = retrieval.open_vectorstore(embeddings)
 # BM25 needs the chunk text itself, so rebuild the same 24 chunks (fast, no embedding)
 chunks = ingestion.split_documents(ingestion.load_folder("data/halden_ridge"))
 bm25 = retrieval.build_bm25(chunks)
+
+reranker = reranking.load_reranker()
+
 
 with open("eval/questions.json", encoding="utf-8") as f:
     questions = json.load(f)
@@ -32,10 +36,13 @@ hits = 0
 rr_total = 0
 
 for q in questions:
-    # Version 2 (vector only, Hit@4 85%, MRR 0.66):
+# Version 2 (vector only, Hit@4 85%, MRR 0.66):
     # results = vectorstore.similarity_search(q["question"], k=24)
-    # Version 3 (hybrid: vector + BM25 + RRF):
-    results = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=24, fetch_k=24)
+# Version 3 (hybrid, Hit@4 95%, MRR 0.76):
+    # results = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=24, fetch_k=24)
+# Version 4 (hybrid top 20 -> cross-encoder rerank):
+    candidates = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=20, fetch_k=24)
+    results = reranking.rerank(reranker, q["question"], candidates, k=20)
     rank = None
     for rank_no, doc in enumerate(results, start=1):
         if q["evidence"] in doc.page_content:
