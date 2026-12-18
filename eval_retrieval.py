@@ -10,12 +10,35 @@ vectorstore = retrieval.open_vectorstore(embeddings)
 with open("eval/questions.json", encoding="utf-8") as f:
     questions = json.load(f)
 
-hits = 0
-for q in questions:
-    results = vectorstore.similarity_search(q["question"], k=K)
-    found =  any(q["evidence"] in doc.page_content for doc in results)   # True if ANY retrieved chunk contains q["evidence"]
-    if found:
-        hits += 1
-    print("HIT " if found else "MISS", "|", q["question"])
+# ---------- Version 1: Hit Rate only (baseline 60%, commit 9e31df6) ----------
+# hits = 0
+# for q in questions:
+#     results = vectorstore.similarity_search(q["question"], k=K)
+#     found = any(q["evidence"] in doc.page_content for doc in results)
+#     if found:
+#         hits += 1
+#     print("HIT " if found else "MISS", "|", q["question"])
+#
+# print(f"Hit Rate@{K}: {hits}/{len(questions)} = {hits / len(questions):.0%}")
 
-print(f"Hit Rate@{K}: {hits}/{len(questions)} = {hits / len(questions):.0%}")
+
+# ---------- Version 2: Hit Rate + MRR (ranks every chunk) ----------
+hits = 0
+rr_total = 0
+
+for q in questions:
+    results = vectorstore.similarity_search(q["question"], k=24)   # rank every chunk
+    rank = None
+    for rank_no, doc in enumerate(results, start=1):
+        if q["evidence"] in doc.page_content:
+            rank = rank_no
+            break
+    if rank is not None and rank <= K:
+        hits += 1
+    if rank is not None:
+        rr_total += 1 / rank
+    print(f"rank {rank} |", q["question"])
+
+n = len(questions)
+print(f"Hit Rate@{K}: {hits}/{n} = {hits / n:.0%}")
+print(f"MRR: {rr_total / n:.2f}")
