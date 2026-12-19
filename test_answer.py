@@ -12,10 +12,17 @@ chunks = ingestion.split_documents(docs)
 bm25 = retrieval.build_bm25(chunks)
 reranker = reranking.load_reranker()
 chain = generation.build_chain(generation.load_llm())
+checker = generation.build_checker(generation.load_llm())
 
 question = "We think some Oxavane tablets were stolen. What needs to be done?"
 for role, allowed in retrieval.ROLE_ACCESS.items():
     candidates = retrieval.hybrid_search(vectorstore, bm25, chunks, question, k=20, allowed=allowed)
     top = reranking.rerank(reranker, question, candidates, k=4)
     print(f"\n===== {role} =====")
-    print(generation.answer(chain, question, top))
+    # ---------- Old: answer only ----------
+    # print(generation.answer(chain, question, top))
+    # ---------- New: answer + groundedness check ----------
+    answer_text = generation.answer(chain, question, top)
+    print(answer_text)
+    print("\n--- Groundedness check ---")
+    print(generation.check_groundedness(checker, answer_text, top))

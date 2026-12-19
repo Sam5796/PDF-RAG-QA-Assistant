@@ -42,3 +42,33 @@ def build_chain(llm):
 
 def answer(chain, question, docs):
     return chain.invoke({"context": format_context(docs), "question": question})
+
+CHECK_PROMPT = ChatPromptTemplate.from_template("""
+You are checking an answer for groundedness.
+Compare EVERY claim in the answer with the numbered sources.
+A claim is supported only if the sources state it. A vaguer or weaker version
+of a stated requirement counts as NOT supported.
+
+Sources:
+{context}
+
+Answer:
+{answer}
+
+Reply in exactly this format:
+VERDICT: GROUNDED or PARTIAL or NOT_GROUNDED
+UNSUPPORTED:
+- <unsupported claim, and what the source actually says>
+(write "- none" if every claim is supported)
+""")
+
+
+# Judge chain: same pattern as the answer chain, different prompt
+def build_checker(llm):
+    return CHECK_PROMPT | llm | StrOutputParser()
+
+
+def check_groundedness(checker, answer_text, docs):
+    if answer_text.strip() == NOT_FOUND:
+        return "VERDICT: GROUNDED\nUNSUPPORTED:\n- none"
+    return checker.invoke({"context": format_context(docs), "answer": answer_text})
