@@ -7,7 +7,10 @@ vectorstore = retrieval.open_vectorstore(embeddings)
 
 # 2. Rebuild the chunks WITH metadata, so BM25 can check each chunk's access label
 docs = ingestion.add_metadata(ingestion.load_folder("data/halden_ridge"), "data/halden_ridge/catalog.json")
-chunks = ingestion.split_documents(docs)
+# Old: chunks without document headers
+# chunks = ingestion.split_documents(docs)
+# New: same chunks as build_index.py, with the document ID + title on top
+chunks = ingestion.add_chunk_context(ingestion.split_documents(docs))
 bm25 = retrieval.build_bm25(chunks)
 
 # 3. Ask the same question once per role, and show which documents come back

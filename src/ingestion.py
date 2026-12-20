@@ -1,19 +1,107 @@
 import os
 import json
+import pdfplumber
 from langchain_community.document_loaders import PDFPlumberLoader
+from langchain_community.document_loaders import Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_qdrant import QdrantVectorStore
-from langchain_community.document_loaders import Docx2txtLoader
+from docx import Document as DocxFile
+from docx.table import Table
+from docx.text.paragraph import Paragraph
+from langchain_core.documents import Document
+
+
+# ========== TABLES (shared by Word and PDF) ==========
+
+# Turn a table (list of rows, each a list of cell texts) into labelled lines
+def rows_to_text(rows):
+    # The document control block (Document number | SOP-... | Version | 1.3) is key-value pairs
+    if rows[0][0] == "Document number":
+        return "\n".join(f"{r[0]}: {r[1]} | {r[2]}: {r[3]}" for r in rows)
+
+    # Normal table: first row = headers, every other row = one record
+    header = rows[0]
+    lines = []
+    for row in rows[1:]:
+        lines.append(" | ".join(f"{h}: {v}" for h, v in zip(header, row)))
+    return "\n".join(lines)
 
 
 
-# 1. Load: PDF file -> one document per page
+# ---------- Old table_to_text (Word only, labelling logic inside) ----------
+# def table_to_text(table):
+#     rows = [[cell.text.strip() for cell in row.cells] for row in table.rows]
+#     if rows[0][0] == "Document number":
+#         return "\n".join(f"{r[0]}: {r[1]} | {r[2]}: {r[3]}" for r in rows)
+#     header = rows[0]
+#     lines = []
+#     for row in rows[1:]:
+#         lines.append(" | ".join(f"{h}: {v}" for h, v in zip(header, row)))
+#     return "\n".join(lines)
+
+# Word table -> list of rows -> labelled lines
+def table_to_text(table):
+    rows = [[cell.text.strip() for cell in row.cells] for row in table.rows]
+    return rows_to_text(rows)
+
+
+# PDF table -> list of rows -> labelled lines
+def pdf_table_to_text(table_rows):
+    rows = [[(cell or "").replace("\n", " ").strip() for cell in row] for row in table_rows]
+    return rows_to_text(rows)
+
+
+# ========== LOADING ==========
+
+# 1. Load: PDF file -> one document per page (tables flattened line by line)
 def load_pdf(pdf_path):
     return PDFPlumberLoader(pdf_path).load()
 
-# 1.1 Load: Word File -> One document for whole file
+
+# 1 (v2) Load PDF keeping structure: text in order, tables as labelled rows
+def load_pdf_structured(pdf_path):
+    docs = []
+    with pdfplumber.open(pdf_path) as pdf:
+        for page_no, page in enumerate(pdf.pages):
+            tables = sorted(page.find_tables(), key=lambda t: t.bbox[1])
+            parts = []
+            top = 0
+            for t in tables:
+                x0, t_top, x1, t_bottom = t.bbox
+                if t_top > top:
+                    above = page.crop((0, top, page.width, t_top)).extract_text()
+                    if above and above.strip():
+                        parts.append(above.strip())
+                parts.append(pdf_table_to_text(t.extract()))
+                top = t_bottom
+            below = page.crop((0, top, page.width, page.height)).extract_text()
+            if below and below.strip():
+                parts.append(below.strip())
+            docs.append(Document(
+                page_content="\n\n".join(parts),
+                metadata={"source": pdf_path, "page": page_no}
+            ))
+    return docs
+
+
+# 1.1 Load: Word file -> one document for the whole file (tables flattened, one cell per line)
 def load_docx(docx_path):
     return Docx2txtLoader(docx_path).load()
+
+
+# 1.1 (v2) Load Word file keeping structure: paragraphs in order, tables as labelled rows
+def load_docx_structured(docx_path):
+    d = DocxFile(docx_path)
+    parts = []
+    for block in d.element.body.iterchildren():
+        if block.tag.endswith("}p"):
+            text = Paragraph(block, d).text.strip()
+            if text:
+                parts.append(text)
+        elif block.tag.endswith("}tbl"):
+            parts.append(table_to_text(Table(block, d)))
+    return [Document(page_content="\n\n".join(parts), metadata={"source": docx_path})]
+
 
 # 1.2 Load: every file in a folder -> one combined list
 def load_folder(folder_path):
@@ -21,10 +109,17 @@ def load_folder(folder_path):
     for filename in sorted(os.listdir(folder_path)):
         path = os.path.join(folder_path, filename)
         if filename.endswith(".pdf"):
-            all_docs.extend(load_pdf(path)) # load the PDF and add its pages to all_docs
+            # Old: line by line, wrapped table cells get mixed up
+            # all_docs.extend(load_pdf(path))
+            # New: tables as labelled rows
+            all_docs.extend(load_pdf_structured(path))
         elif filename.endswith(".docx"):
-            all_docs.extend(load_docx(path)) # load the Word file and add it to all_docs
+            # Old: plain text, table cells on separate lines
+            # all_docs.extend(load_docx(path))
+            # New: tables as labelled rows
+            all_docs.extend(load_docx_structured(path))
     return all_docs
+
 
 # 1.3 Metadata: attach catalog info (doc_id, title, access...) to every document
 def add_metadata(docs, catalog_path):
@@ -35,13 +130,26 @@ def add_metadata(docs, catalog_path):
         doc.metadata.update(catalog[filename])
     return docs
 
+
+# ========== SPLITTING ==========
+
 # 2. Split: pages -> chunks
 def split_documents(docs):
     splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
     return splitter.split_documents(docs)
 
 
-# 3. Embed + store: chunks -> Qdrant
+# 2.1 Contextual chunk headers: start each chunk's text with its document ID and title
+def add_chunk_context(chunks):
+    for c in chunks:
+        m = c.metadata
+        c.page_content = f"{m['doc_id']} - {m['title']}\n{c.page_content}"
+    return chunks
+
+
+# ========== STORING ==========
+
+# 3. Embed + store in memory: used by the basic app (app.py)
 def build_vectorstore(chunks, embeddings):
     return QdrantVectorStore.from_documents(
         chunks,
@@ -50,7 +158,8 @@ def build_vectorstore(chunks, embeddings):
         collection_name="uploaded_pdf"
     )
 
-# 3.1 Embed + store on disk: chunks -> saved Qdrant index
+
+# 3.1 Embed + store on disk: used by the advanced pipeline (build_index.py)
 def save_vectorstore(chunks, embeddings):
     return QdrantVectorStore.from_documents(
         chunks,
@@ -59,3 +168,5 @@ def save_vectorstore(chunks, embeddings):
         collection_name="halden_ridge",
         force_recreate=True
     )
+
+
