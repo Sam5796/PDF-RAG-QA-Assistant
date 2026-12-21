@@ -9,6 +9,8 @@ from docx import Document as DocxFile
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 from langchain_core.documents import Document
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
 
 # ========== TABLES (shared by Word and PDF) ==========
@@ -144,6 +146,41 @@ def add_chunk_context(chunks):
     for c in chunks:
         m = c.metadata
         c.page_content = f"{m['doc_id']} - {m['title']}\n{c.page_content}"
+    return chunks
+
+# Prompt for contextual retrieval: whole document + one chunk -> 1-2 situating sentences
+CONTEXT_PROMPT = ChatPromptTemplate.from_template("""
+<document>
+{document}
+</document>
+
+Here is a chunk from the document above:
+<chunk>
+{chunk}
+</chunk>
+
+Write 1-2 short sentences that situate this chunk within the document, to improve search retrieval.
+Say which section or table it comes from and what kind of questions it answers.
+Reply with only those sentences.
+""")
+
+
+# 2.2 LLM context: add a chunk-specific sentence to the top of every chunk
+def add_llm_context(chunks, docs, llm):
+    # Rebuild each document's full text (PDFs are split into pages, so join them)
+    full_text = {}
+    for d in docs:
+        source = d.metadata["source"]
+        full_text[source] = full_text.get(source, "") + d.page_content + "\n\n"
+
+    chain = CONTEXT_PROMPT | llm | StrOutputParser()
+    for i, c in enumerate(chunks, start=1):
+        context = chain.invoke({
+            "document": full_text[c.metadata["source"]],
+            "chunk": c.page_content
+        })
+        c.page_content = context.strip() + "\n" + c.page_content
+        print(f"Context added: {i}/{len(chunks)}")
     return chunks
 
 

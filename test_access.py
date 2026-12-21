@@ -1,8 +1,13 @@
 from langchain_huggingface import HuggingFaceEmbeddings
 from src import ingestion, retrieval
+from src import config
 
 # 1. Open the saved vector index (same embedding model it was built with)
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+# Old: model name typed in each file
+# embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+# New: one shared setting
+
+embeddings = HuggingFaceEmbeddings(model_name=config.EMBED_MODEL)
 vectorstore = retrieval.open_vectorstore(embeddings)
 
 # 2. Rebuild the chunks WITH metadata, so BM25 can check each chunk's access label

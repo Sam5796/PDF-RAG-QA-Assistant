@@ -2,10 +2,15 @@ from dotenv import load_dotenv
 import os
 from langchain_huggingface import HuggingFaceEmbeddings
 from src import ingestion, retrieval, reranking, generation
+from src import config
 
 load_dotenv(os.path.expanduser("~/.env"), override=True)   # loads GROQ_API_KEY
 
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+# Old: model name typed in each file
+# embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+# New: one shared setting
+
+embeddings = HuggingFaceEmbeddings(model_name=config.EMBED_MODEL)
 vectorstore = retrieval.open_vectorstore(embeddings)
 docs = ingestion.add_metadata(ingestion.load_folder("data/halden_ridge"), "data/halden_ridge/catalog.json")
 # Old: chunks without document headers
