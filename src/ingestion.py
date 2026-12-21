@@ -169,4 +169,17 @@ def save_vectorstore(chunks, embeddings):
         force_recreate=True
     )
 
+# ========== SAVING CHUNKS ==========
 
+# 4. Save the final chunks to a file, so every script uses exactly the same text
+def save_chunks(chunks, path="vectorstore/chunks.json"):
+    data = [{"page_content": c.page_content, "metadata": c.metadata} for c in chunks]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+# 4.1 Load the saved chunks back as LangChain Documents
+def load_chunks(path="vectorstore/chunks.json"):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return [Document(page_content=d["page_content"], metadata=d["metadata"]) for d in data]

@@ -9,8 +9,14 @@ K = 4
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 vectorstore = retrieval.open_vectorstore(embeddings)
 
-# BM25 needs the chunk text itself, so rebuild the same 24 chunks (fast, no embedding)
-chunks = ingestion.split_documents(ingestion.load_folder("data/halden_ridge"))
+# BM25 needs the chunk text itself
+# ---------- Version 1: re-split without metadata or headers ----------
+# chunks = ingestion.split_documents(ingestion.load_folder("data/halden_ridge"))
+# ---------- Version 2: re-split with metadata + headers ----------
+# docs = ingestion.add_metadata(ingestion.load_folder("data/halden_ridge"), "data/halden_ridge/catalog.json")
+# chunks = ingestion.add_chunk_context(ingestion.split_documents(docs))
+# ---------- Version 3: load the exact chunks build_index.py saved ----------
+chunks = ingestion.load_chunks()
 bm25 = retrieval.build_bm25(chunks)
 
 reranker = reranking.load_reranker()

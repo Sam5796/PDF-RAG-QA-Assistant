@@ -8,5 +8,6 @@ docs = ingestion.add_metadata(docs, "data/halden_ridge/catalog.json")
 chunks = ingestion.split_documents(docs)
 chunks = ingestion.add_chunk_context(chunks)          # new
 vectorstore = ingestion.save_vectorstore(chunks, embeddings)
+ingestion.save_chunks(chunks)
 
 print(len(docs), "documents,", len(chunks), "chunks saved")
