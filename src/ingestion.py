@@ -1,6 +1,8 @@
 import os
 import json
 import pdfplumber
+import csv
+import shutil
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_community.document_loaders import Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -105,6 +107,35 @@ def load_docx_structured(docx_path):
     return [Document(page_content="\n\n".join(parts), metadata={"source": docx_path})]
 
 
+# 1.4 Load customer tickets CSV: one row -> one document
+def load_csv_tickets(csv_path):
+    docs = []
+    with open(csv_path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            # TEXT: what gets embedded and searched (no contact details)
+            text = (
+                f"Ticket {row['ticket_id']} | Category: {row['category']} | "
+                f"Customer: {row['customer']} | Warehouse: {row['warehouse']} | "
+                f"Product: {row['product_code']} | Lot: {row['lot_number']}\n"
+                f"Description: {row['description']}\n"
+                f"Resolution: {row['resolution']}"
+            )
+            # METADATA: for filtering and citations (no contact details)
+            metadata = {
+                "source": csv_path,
+                "ticket_id": row["ticket_id"],
+                "created_date": row["created_date"],
+                "customer": row["customer"],
+                "warehouse": row["warehouse"],
+                "product_code": row["product_code"],
+                "lot_number": row["lot_number"],
+                "category": row["category"],
+                "status": row["status"],
+            }
+            docs.append(Document(page_content=text, metadata=metadata))
+    return docs
+
+
 # 1.2 Load: every file in a folder -> one combined list
 def load_folder(folder_path):
     all_docs = []
@@ -120,6 +151,9 @@ def load_folder(folder_path):
             # all_docs.extend(load_docx(path))
             # New: tables as labelled rows
             all_docs.extend(load_docx_structured(path))
+        elif filename.endswith(".csv"):
+            # New: customer tickets, one row per document
+            all_docs.extend(load_csv_tickets(path))
     return all_docs
 
 
@@ -196,14 +230,24 @@ def build_vectorstore(chunks, embeddings):
     )
 
 
-# 3.1 Embed + store on disk: used by the advanced pipeline (build_index.py)
-def save_vectorstore(chunks, embeddings):
+# ---------- Old save_vectorstore (force_recreate did not clear old points: 559 stored vs 56 chunks) ----------
+# def save_vectorstore(chunks, embeddings):
+#     return QdrantVectorStore.from_documents(
+#         chunks,
+#         embedding=embeddings,
+#         path="vectorstore/halden_ridge",
+#         collection_name="halden_ridge",
+#         force_recreate=True
+#     )
+
+# 3.1 Embed + store on disk: delete the old index folder first, so every build starts empty
+def save_vectorstore(chunks, embeddings, path="vectorstore/halden_ridge"):
+    shutil.rmtree(path, ignore_errors=True)
     return QdrantVectorStore.from_documents(
         chunks,
         embedding=embeddings,
-        path="vectorstore/halden_ridge",
-        collection_name="halden_ridge",
-        force_recreate=True
+        path=path,
+        collection_name="halden_ridge"
     )
 
 # ========== SAVING CHUNKS ==========

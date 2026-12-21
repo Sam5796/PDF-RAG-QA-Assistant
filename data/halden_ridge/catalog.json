@@ -4,28 +4,39 @@
     "title": "Cold Chain Receiving and Temperature Excursion Procedure",
     "department": "Warehouse Operations",
     "version": "2.0",
-    "access": "all"
+    "access": "all",
+    "doc_type": "sop"
   },
   "SOP-RET-002_Returns.docx": {
     "doc_id": "SOP-RET-002",
     "title": "Product Returns Procedure",
     "department": "Returns and Customer Service",
     "version": "1.1",
-    "access": "all"
+    "access": "all",
+    "doc_type": "sop"
   },
   "SOP-REC-003_Recalls.pdf": {
     "doc_id": "SOP-REC-003",
     "title": "Product Recall Procedure",
     "department": "Quality Assurance",
     "version": "3.0",
-    "access": "all"
+    "access": "all",
+    "doc_type": "sop"
   },
   "SOP-CS-004_Controlled_Substances.docx": {
     "doc_id": "SOP-CS-004",
     "title": "Controlled Substances Handling Procedure",
     "department": "Compliance",
     "version": "1.3",
-    "access": "restricted"
+    "access": "restricted",
+    "doc_type": "sop"
+  },
+  "customer_tickets.csv": {
+    "doc_id": "TICKETS",
+    "title": "Customer Support Tickets",
+    "department": "Customer Service",
+    "version": "2026-12-08 export",
+    "access": "all",
+    "doc_type": "ticket"
   }
 }
-

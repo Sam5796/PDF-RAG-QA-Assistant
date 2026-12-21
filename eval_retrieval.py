@@ -49,11 +49,16 @@ rr_total = 0
 for q in questions:
 # Version 2 (vector only, Hit@4 85%, MRR 0.66):
     # results = vectorstore.similarity_search(q["question"], k=24)
+
 # Version 3 (hybrid, Hit@4 95%, MRR 0.76):
     # results = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=24, fetch_k=24)
-# Version 4 (hybrid top 20 -> cross-encoder rerank):
+
+# Version 4 (hybrid top 20 -> cross-encoder rerank, relevance only):
+    # results = reranking.rerank(reranker, q["question"], candidates, k=20)
+
+# Version 5 (rerank + authority bonus for SOPs):
     candidates = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=20, fetch_k=24)
-    results = reranking.rerank(reranker, q["question"], candidates, k=20)
+    results = reranking.rerank(reranker, q["question"], candidates, k=20, boosts=config.SOURCE_BOOSTS)
     rank = None
     for rank_no, doc in enumerate(results, start=1):
         if q["evidence"] in doc.page_content:

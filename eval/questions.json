@@ -22,5 +22,10 @@
   {"question": "Can the Macon warehouse keep controlled drugs?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "Macon may not receive"},
   {"question": "Where do we quarantine a refrigerated controlled drug after a temperature problem?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "vault refrigerator, never in the general"},
   {"question": "What paperwork is needed to destroy controlled substances?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "DEA Form 41"},
-  {"question": "What did the March audit find at the Reno site?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "removed 3 days late"}
+  {"question": "What did the March audit find at the Reno site?", "source": "SOP-CS-004_Controlled_Substances.docx", "evidence": "removed 3 days late"},
+
+  {"question": "Has Lakeside Family Pharmacy had problems with frozen product arriving thawed?", "source": "customer_tickets.csv", "evidence": "TCK-1004"},
+  {"question": "What did we change after the repeated warm insulin deliveries in Columbus?", "source": "customer_tickets.csv", "evidence": "carrier changed for Columbus"},
+  {"question": "What recall number did Harborview use to send back the Glucaren lot?", "source": "customer_tickets.csv", "evidence": "RC-2026-014"},
+  {"question": "Which customer had a shipment drop to 1°C, and what happened to the product?", "source": "customer_tickets.csv", "evidence": "TCK-1020"}
 ]
