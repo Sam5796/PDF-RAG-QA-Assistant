@@ -72,3 +72,4 @@ def check_groundedness(checker, answer_text, docs):
     if answer_text.strip() == NOT_FOUND:
         return "VERDICT: GROUNDED\nUNSUPPORTED:\n- none"
     return checker.invoke({"context": format_context(docs), "answer": answer_text})
+
