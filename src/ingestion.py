@@ -4,6 +4,7 @@ import pdfplumber
 import csv
 import shutil
 import time
+import numpy as np
 from bs4 import BeautifulSoup
 from groq import RateLimitError
 from langchain_community.document_loaders import PDFPlumberLoader
@@ -66,6 +67,58 @@ def load_pdf(pdf_path):
 
 
 # 1 (v2) Load PDF keeping structure: text in order, tables as labelled rows
+# def load_pdf_structured(pdf_path):
+#     docs = []
+#     with pdfplumber.open(pdf_path) as pdf:
+#         for page_no, page in enumerate(pdf.pages):
+#             tables = sorted(page.find_tables(), key=lambda t: t.bbox[1])
+#             parts = []
+#             top = 0
+#             for t in tables:
+#                 x0, t_top, x1, t_bottom = t.bbox
+#                 if t_top > top:
+#                     above = page.crop((0, top, page.width, t_top)).extract_text()
+#                     if above and above.strip():
+#                         parts.append(above.strip())
+#                 parts.append(pdf_table_to_text(t.extract()))
+#                 top = t_bottom
+#             below = page.crop((0, top, page.width, page.height)).extract_text()
+#             if below and below.strip():
+#                 parts.append(below.strip())
+#             docs.append(Document(
+#                 page_content="\n\n".join(parts),
+#                 metadata={"source": pdf_path, "page": page_no}
+#             ))
+#     return docs
+# ---------- Old load_pdf_structured above: scanned pages came back empty, with no warning ----------
+
+OCR_MIN_CHARS = 50     # fewer characters than this = treat the page as a scan
+OCR_ENGINE = None      # loaded only when a scanned page appears
+
+
+# OCR: picture of a page -> text, rebuilt line by line
+def ocr_page(page):
+    global OCR_ENGINE
+    if OCR_ENGINE is None:
+        from rapidocr_onnxruntime import RapidOCR
+        OCR_ENGINE = RapidOCR()
+
+    image = np.array(page.to_image(resolution=200).original.convert("RGB"))
+    result, _ = OCR_ENGINE(image)
+    if not result:
+        return ""
+
+    pieces = sorted((box[0][1], box[0][0], text) for box, text, score in result)
+    lines, last_top = [], None
+    for top, left, text in pieces:
+        if last_top is None or top - last_top > 20:
+            lines.append([])
+        lines[-1].append((left, text))
+        last_top = top
+    return "\n".join(" | ".join(text for left, text in sorted(line)) for line in lines)
+
+
+# 1 (v3) Load PDF: tables as labelled rows; pages with almost no text go through OCR
 def load_pdf_structured(pdf_path):
     docs = []
     with pdfplumber.open(pdf_path) as pdf:
@@ -84,9 +137,14 @@ def load_pdf_structured(pdf_path):
             below = page.crop((0, top, page.width, page.height)).extract_text()
             if below and below.strip():
                 parts.append(below.strip())
+
+            text = "\n\n".join(parts)
+            used_ocr = len(text) < OCR_MIN_CHARS      # your condition
+            if used_ocr:
+                text = ocr_page(page)
             docs.append(Document(
-                page_content="\n\n".join(parts),
-                metadata={"source": pdf_path, "page": page_no}
+                page_content=text,
+                metadata={"source": pdf_path, "page": page_no, "ocr": used_ocr}
             ))
     return docs
 

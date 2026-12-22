@@ -43,5 +43,13 @@
     "department": "Regulatory",
     "access": "all",
     "doc_type": "fda_label"
+  },
+    "FORM-CC-10_DLV-20417_scan.pdf": {
+    "doc_id": "FORM-CC-10",
+    "title": "Form CC-10 Cold Chain Receiving Record, delivery DLV-20417",
+    "department": "Warehouse Operations",
+    "version": "2026-12-10",
+    "access": "all",
+    "doc_type": "form"
   }
 }

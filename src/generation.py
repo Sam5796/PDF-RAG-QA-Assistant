@@ -87,6 +87,9 @@ def format_context(docs):
             label = f"TICKET | {m['ticket_id']}, {m['created_date']}"
         elif m.get("doc_type") == "fda_label":
             label = f"FDA LABEL | {m['title']} (effective {m['version']})"
+        elif m.get("doc_type") == "form":
+            scan = " (scanned, text read by OCR)" if m.get("ocr") else ""
+            label = f"FORM | {m['title']}{scan}"
         else:
             where = f"page {m['page'] + 1}" if "page" in m else "Word document"
             label = f"SOP | {m['doc_id']} - {m['title']} ({where})"
@@ -102,6 +105,7 @@ Source types:
 - SOP sources are company policy. They define what employees must do.
 - FDA LABEL sources are the manufacturer's approved product information, such as storage limits.
 - TICKET sources are records of past customer cases. They show what happened once, not the rule.
+- FORM sources are records of one event, such as a delivery. Scanned forms can contain reading errors.
 
 Rules:
 - After every fact, cite its source number in square brackets, e.g. [1] or [2][3].
