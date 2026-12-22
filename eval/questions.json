@@ -27,5 +27,10 @@
   {"question": "Has Lakeside Family Pharmacy had problems with frozen product arriving thawed?", "source": "customer_tickets.csv", "evidence": "TCK-1004"},
   {"question": "What did we change after the repeated warm insulin deliveries in Columbus?", "source": "customer_tickets.csv", "evidence": "carrier changed for Columbus"},
   {"question": "What recall number did Harborview use to send back the Glucaren lot?", "source": "customer_tickets.csv", "evidence": "RC-2026-014"},
-  {"question": "Which customer had a shipment drop to 1°C, and what happened to the product?", "source": "customer_tickets.csv", "evidence": "TCK-1020"}
+  {"question": "Which customer had a shipment drop to 1°C, and what happened to the product?", "source": "customer_tickets.csv", "evidence": "TCK-1020"},
+
+  {"question": "How long can an opened Basaglar pen be used before it must be thrown away?", "source": "fda_labels.json", "evidence": "must be used within 28 days"},
+  {"question": "A customer kept Humira out of the fridge while travelling. How long is that allowed?", "source": "fda_labels.json", "evidence": "period of up to 14 days"},
+  {"question": "Which Glumetza product is NDC 68012-003-16?", "source": "fda_labels.json", "evidence": "68012-003-16"},
+  {"question": "What kind of container does Roxicodone need?", "source": "fda_labels.json", "evidence": "light-resistant container"}
 ]

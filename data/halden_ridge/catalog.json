@@ -38,5 +38,10 @@
     "version": "2026-12-08 export",
     "access": "all",
     "doc_type": "ticket"
+  },
+    "fda_labels.json": {
+    "department": "Regulatory",
+    "access": "all",
+    "doc_type": "fda_label"
   }
 }

@@ -4,6 +4,7 @@ import pdfplumber
 import csv
 import shutil
 import time
+from bs4 import BeautifulSoup
 from groq import RateLimitError
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_community.document_loaders import Docx2txtLoader
@@ -138,6 +139,38 @@ def load_csv_tickets(csv_path):
     return docs
 
 
+# HTML table -> list of rows -> labelled lines (same rows_to_text as Word and PDF)
+def html_table_to_text(html):
+    soup = BeautifulSoup(html, "html.parser")
+    rows = [[" ".join(cell.get_text(" ").split()) for cell in row.find_all(["td", "th"])]
+            for row in soup.find_all("tr")]
+    rows[0] = [h or "Item" for h in rows[0]]
+    return rows_to_text(rows)
+
+
+# 1.5 Load saved FDA labels: one label section -> one document
+def load_fda_labels(json_path):
+    with open(json_path, encoding="utf-8") as f:
+        labels = json.load(f)
+    docs = []
+    for label in labels:
+        brand = label["brand_name"]
+        for name, texts in label["sections"].items():
+            if name.endswith("_table"):
+                continue
+            tables = label["sections"].get(name + "_table", [])
+            parts = texts + [html_table_to_text(t) for t in tables]
+            section = name.replace("_", " ")
+            docs.append(Document(page_content="\n\n".join(parts), metadata={
+                "source": json_path,
+                "doc_id": "FDA-" + brand.split()[0].upper(),
+                "title": f"{brand} ({label['generic_name'].lower()}) FDA label: {section}",
+                "section": section,
+                "version": label["effective_date"],
+            }))
+    return docs
+
+
 # 1.2 Load: every file in a folder -> one combined list
 def load_folder(folder_path):
     all_docs = []
@@ -156,6 +189,9 @@ def load_folder(folder_path):
         elif filename.endswith(".csv"):
             # New: customer tickets, one row per document
             all_docs.extend(load_csv_tickets(path))
+        elif filename == "fda_labels.json":
+            # New: FDA labels, one section per document (catalog.json is still skipped)
+            all_docs.extend(load_fda_labels(path))
     return all_docs
 
 
