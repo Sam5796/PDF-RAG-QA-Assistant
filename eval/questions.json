@@ -35,5 +35,8 @@
   {"question": "What kind of container does Roxicodone need?", "source": "fda_labels.json", "evidence": "light-resistant container"},
 
   {"question": "How many vials did we accept from delivery DLV-20417?", "source": "FORM-CC-10_DLV-20417_scan.pdf", "evidence": "236 vials"},
-  {"question": "Did any Immuvera vials arrive broken in the December delivery to Columbus?", "source": "FORM-CC-10_DLV-20417_scan.pdf", "evidence": "4 vials broken"}
+  {"question": "Did any Immuvera vials arrive broken in the December delivery to Columbus?", "source": "FORM-CC-10_DLV-20417_scan.pdf", "evidence": "4 vials broken"},
+
+  {"question": "A supplier wants us to get a GLN. Is that required by law?", "source": "dscsa_faq.html", "evidence": "does not require trading partners"},
+  {"question": "Do drug tracing rules cover over-the-counter medicines?", "source": "dscsa_faq.html", "evidence": "- Over-the-counter drugs"}
 ]

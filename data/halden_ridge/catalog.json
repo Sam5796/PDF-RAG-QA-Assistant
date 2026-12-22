@@ -51,5 +51,12 @@
     "version": "2026-12-10",
     "access": "all",
     "doc_type": "form"
+  },
+    "dscsa_faq.html": {
+    "doc_id": "DSCSA-FAQ",
+    "department": "Regulatory",
+    "version": "2024-08-14",
+    "access": "all",
+    "doc_type": "guidance"
   }
 }

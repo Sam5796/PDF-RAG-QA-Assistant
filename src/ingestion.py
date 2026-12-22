@@ -107,7 +107,7 @@ def ocr_page(page):
     result, _ = OCR_ENGINE(image)
     if not result:
         return ""
-
+    
     pieces = sorted((box[0][1], box[0][0], text) for box, text, score in result)
     lines, last_top = [], None
     for top, left, text in pieces:
@@ -229,6 +229,35 @@ def load_fda_labels(json_path):
     return docs
 
 
+
+# Tag -> plain text with single spaces
+def clean_text(tag):
+    return " ".join(tag.get_text(" ").split())
+
+
+# 1.6 Load an FAQ web page: keep only the article, one question -> one document
+def load_html_faq(html_path):
+    with open(html_path, encoding="utf-8") as f:
+        soup = BeautifulSoup(f, "html.parser")
+    main = soup.find("div", attrs={"role": "main"})
+
+    docs = []
+    for heading in main.find_all("h2"):
+        parts = []
+        for block in heading.find_next_siblings():
+            if block.name == "h2":
+                break
+            if block.name in ("ul", "ol"):
+                parts.append("\n".join("- " + clean_text(li) for li in block.find_all("li")))
+            elif clean_text(block):
+                parts.append(clean_text(block))
+        docs.append(Document(
+            page_content="\n\n".join(parts),
+            metadata={"source": html_path, "title": f"DSCSA FAQ: {clean_text(heading)}"}
+        ))
+    return docs
+
+
 # 1.2 Load: every file in a folder -> one combined list
 def load_folder(folder_path):
     all_docs = []
@@ -250,6 +279,9 @@ def load_folder(folder_path):
         elif filename == "fda_labels.json":
             # New: FDA labels, one section per document (catalog.json is still skipped)
             all_docs.extend(load_fda_labels(path))
+        elif filename.endswith(".html"):
+            # New: FAQ web page, one question per document
+            all_docs.extend(load_html_faq(path))
     return all_docs
 
 

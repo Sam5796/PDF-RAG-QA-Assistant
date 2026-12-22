@@ -90,6 +90,8 @@ def format_context(docs):
         elif m.get("doc_type") == "form":
             scan = " (scanned, text read by OCR)" if m.get("ocr") else ""
             label = f"FORM | {m['title']}{scan}"
+        elif m.get("doc_type") == "guidance":
+            label = f"FDA GUIDANCE | {m['title']} (as of {m['version']})"
         else:
             where = f"page {m['page'] + 1}" if "page" in m else "Word document"
             label = f"SOP | {m['doc_id']} - {m['title']} ({where})"
@@ -106,6 +108,7 @@ Source types:
 - FDA LABEL sources are the manufacturer's approved product information, such as storage limits.
 - TICKET sources are records of past customer cases. They show what happened once, not the rule.
 - FORM sources are records of one event, such as a delivery. Scanned forms can contain reading errors.
+- FDA GUIDANCE sources explain what the law requires. Mention their date, because rules can change.
 
 Rules:
 - After every fact, cite its source number in square brackets, e.g. [1] or [2][3].
