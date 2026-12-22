@@ -3,6 +3,8 @@ import json
 import pdfplumber
 import csv
 import shutil
+import time
+from groq import RateLimitError
 from langchain_community.document_loaders import PDFPlumberLoader
 from langchain_community.document_loaders import Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -200,6 +202,27 @@ Reply with only those sentences.
 
 
 # 2.2 LLM context: add a chunk-specific sentence to the top of every chunk
+# def add_llm_context(chunks, docs, llm):
+#     # Rebuild each document's full text (PDFs are split into pages, so join them)
+#     full_text = {}
+#     for d in docs:
+#         source = d.metadata["source"]
+#         full_text[source] = full_text.get(source, "") + d.page_content + "\n\n"
+
+#     chain = CONTEXT_PROMPT | llm | StrOutputParser()
+#     for i, c in enumerate(chunks, start=1):
+#         context = chain.invoke({
+#             "document": full_text[c.metadata["source"]],
+#             "chunk": c.page_content
+#         })
+#         c.page_content = context.strip() + "\n" + c.page_content
+#         print(f"Context added: {i}/{len(chunks)}")
+#     return chunks
+
+
+# ---------- Old add_llm_context above: no retry, stopped at Groq's 8,000 tokens/minute limit ----------
+
+# 2.2 (v2) LLM context for SOP chunks only; waits and retries when Groq's rate limit is hit
 def add_llm_context(chunks, docs, llm):
     # Rebuild each document's full text (PDFs are split into pages, so join them)
     full_text = {}
@@ -208,15 +231,22 @@ def add_llm_context(chunks, docs, llm):
         full_text[source] = full_text.get(source, "") + d.page_content + "\n\n"
 
     chain = CONTEXT_PROMPT | llm | StrOutputParser()
-    for i, c in enumerate(chunks, start=1):
-        context = chain.invoke({
-            "document": full_text[c.metadata["source"]],
-            "chunk": c.page_content
-        })
-        c.page_content = context.strip() + "\n" + c.page_content
-        print(f"Context added: {i}/{len(chunks)}")
-    return chunks
+    sop_chunks = [c for c in chunks if c.metadata.get("doc_type") == "sop"]
 
+    for i, c in enumerate(sop_chunks, start=1):
+        inputs = {"document": full_text[c.metadata["source"]], "chunk": c.page_content}
+        for attempt in range(8):
+            try:
+                context = chain.invoke(inputs)
+                break
+            except RateLimitError:
+                if attempt == 7:
+                    raise
+                print("Rate limit reached, waiting 15 seconds...")
+                time.sleep(15)
+        c.page_content = context.strip() + "\n" + c.page_content
+        print(f"Context added: {i}/{len(sop_chunks)}")
+    return chunks
 
 # ========== STORING ==========
 

@@ -9,7 +9,6 @@ load_dotenv(os.path.expanduser("~/.env"), override=True)   # GROQ_API_KEY, for t
 # Old: model name typed in each file
 # embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 # New: one shared setting
-from src import config
 embeddings = HuggingFaceEmbeddings(model_name=config.EMBED_MODEL)
 llm = generation.load_llm()
 
