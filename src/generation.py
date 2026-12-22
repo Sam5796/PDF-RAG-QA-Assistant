@@ -8,21 +8,62 @@ NOT_FOUND = "I couldn't find this in the documents available to you."
 def load_llm():
     return ChatGroq(model="openai/gpt-oss-120b", temperature=0)
 
-# Number each chunk and label it with its document, so the LLM can cite it
+# ---------- Old format_context (no source type; tickets were labelled "Word document") ----------
+# def format_context(docs):
+#     parts = []
+#     for i, d in enumerate(docs, start=1):
+#         m = d.metadata
+#         where = f"page {m['page'] + 1}" if "page" in m else "Word document"
+#         parts.append(f"[{i}] {m['doc_id']} - {m['title']} ({where})\n{d.page_content}")
+#     return "\n\n".join(parts)
+
+# Number each chunk and label it with its source TYPE and location, so the LLM can cite and weigh it
 def format_context(docs):
     parts = []
     for i, d in enumerate(docs, start=1):
         m = d.metadata
-        where = f"page {m['page'] + 1}" if "page" in m else "Word document"
-        parts.append(f"[{i}] {m['doc_id']} - {m['title']} ({where})\n{d.page_content}")
+        if m.get("doc_type") == "ticket":
+            label = f"TICKET | {m['ticket_id']}, {m['created_date']}"
+        else:
+            where = f"page {m['page'] + 1}" if "page" in m else "Word document"
+            label = f"SOP | {m['doc_id']} - {m['title']} ({where})"
+        parts.append(f"[{i}] {label}\n{d.page_content}")
     return "\n\n".join(parts)
+
+
+# ---------- Old PROMPT (no rule about source types) ----------
+# PROMPT = ChatPromptTemplate.from_template("""
+# You are the operations assistant for Halden Ridge Health Supply.
+# Answer using ONLY the numbered sources below.
+
+# Rules:
+# - After every fact, cite its source number in square brackets, e.g. [1] or [2][3].
+# - If the sources do not contain the answer, reply exactly:
+#   "I couldn't find this in the documents available to you."
+# - Do not use outside knowledge.
+# - Be concise. Use short numbered steps if the answer is a procedure.
+
+# Sources:
+# {context}
+
+# Question: {question}
+# """)
 
 PROMPT = ChatPromptTemplate.from_template("""
 You are the operations assistant for Halden Ridge Health Supply.
 Answer using ONLY the numbered sources below.
 
+Source types:
+- SOP sources are company policy. They define what employees must do.
+- TICKET sources are records of past customer cases. They show what happened once, not the rule.
+
 Rules:
 - After every fact, cite its source number in square brackets, e.g. [1] or [2][3].
+- For questions about what to do or what the rule is, base the answer on SOP sources.
+  You may mention a ticket only as an example, and say it is a past case.
+- If only tickets cover the question and no SOP does, say that the procedure is not in the
+  available SOPs, then describe the past case(s) as examples.
+- For questions about a specific past case, customer or ticket, answer from the tickets.
 - If the sources do not contain the answer, reply exactly:
   "I couldn't find this in the documents available to you."
 - Do not use outside knowledge.
@@ -33,6 +74,7 @@ Sources:
 
 Question: {question}
 """)
+
 
 
 # prompt -> LLM -> plain text, same chain pattern as the basic app
