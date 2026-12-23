@@ -22,6 +22,7 @@ vectorstore = retrieval.open_vectorstore(embeddings)
 # chunks = ingestion.add_chunk_context(ingestion.split_documents(docs))
 # ---------- Version 3: load the exact chunks build_index.py saved ----------
 chunks = ingestion.load_chunks()
+parents = ingestion.load_chunks("vectorstore/parents.json")
 bm25 = retrieval.build_bm25(chunks)
 
 reranker = reranking.load_reranker()
@@ -59,6 +60,7 @@ for q in questions:
 # Version 5 (rerank + authority bonus for SOPs):
     candidates = retrieval.hybrid_search(vectorstore, bm25, chunks, q["question"], k=20, fetch_k=24)
     results = reranking.rerank(reranker, q["question"], candidates, k=20, boosts=config.SOURCE_BOOSTS)
+    results = ingestion.to_parents(results, parents)    # swap each child for its parent
     rank = None
     for rank_no, doc in enumerate(results, start=1):
         if q["evidence"] in doc.page_content:

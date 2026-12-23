@@ -14,10 +14,14 @@ llm = generation.load_llm()
 
 docs = ingestion.load_folder("data/halden_ridge")
 docs = ingestion.add_metadata(docs, "data/halden_ridge/catalog.json")
-chunks = ingestion.split_documents(docs)
+# ---------- Old: recursive 800/120 (97%, MRR 0.90, missed the 11°C question) ----------
+# chunks = ingestion.split_documents(docs)
+# ---------- New: search small children, read large parents (100%, MRR 0.89) ----------
+parents, chunks = ingestion.split_parent_child(docs, 1600, 300)
 # chunks = ingestion.add_llm_context(chunks, docs, llm)    # new: chunk-specific sentence
 chunks = ingestion.add_chunk_context(chunks)             # document header on top
 vectorstore = ingestion.save_vectorstore(chunks, embeddings)
 ingestion.save_chunks(chunks)
+ingestion.save_chunks(parents, "vectorstore/parents.json")
 
 print(len(docs), "documents,", len(chunks), "chunks saved")
