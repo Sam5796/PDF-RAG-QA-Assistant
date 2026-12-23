@@ -297,11 +297,48 @@ def add_metadata(docs, catalog_path):
 
 # ========== SPLITTING ==========
 
-# 2. Split: pages -> chunks
-def split_documents(docs):
-    splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
+# ---------- Old split_documents (size fixed at 800/120) ----------
+# def split_documents(docs):
+#     splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
+#     return splitter.split_documents(docs)
+
+# 2. Split: pages -> chunks (same defaults as before, but adjustable)
+def split_documents(docs, size=800, overlap=120):
+    splitter = RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=overlap)
     return splitter.split_documents(docs)
 
+# 2.0b Semantic split: cut where the meaning changes most between neighboring lines
+def split_semantic(docs, embeddings, cut_share=20, max_chars=1200):
+    chunks = []
+    for d in docs:
+        lines = [line for line in d.page_content.split("\n") if line.strip()]
+        groups = [[lines[0]]] if lines else []
+        if len(lines) > 1:
+            vectors = np.array(embeddings.embed_documents(lines))
+            vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+            similarity = (vectors[:-1] * vectors[1:]).sum(axis=1)
+            cutoff = np.percentile(similarity, cut_share)
+            for line, sim in zip(lines[1:], similarity):
+                if sim < cutoff:
+                    groups.append([])
+                groups[-1].append(line)
+        chunks += [Document(page_content="\n".join(g), metadata=dict(d.metadata)) for g in groups]
+    return split_documents(chunks, max_chars, 0)
+
+
+# 2.0c Parent-child split: large parents for the LLM, small children for searching
+def split_parent_child(docs, parent_size=1200, child_size=300):
+    parents = split_documents(docs, parent_size, 0)
+    for i, p in enumerate(parents):
+        p.metadata["parent_id"] = i
+    children = split_documents(parents, child_size, 45)
+    return parents, children
+
+
+# Replace each found child with its parent, keeping the order and dropping repeats
+def to_parents(children, parents):
+    ids = list(dict.fromkeys(c.metadata["parent_id"] for c in children))
+    return [parents[i] for i in ids]
 
 # 2.1 Contextual chunk headers: start each chunk's text with its document ID and title
 def add_chunk_context(chunks):
