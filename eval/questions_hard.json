@@ -1,0 +1,12 @@
+[
+  {"question": "truck came in warm, now what?", "evidence": "Place the whole lot in quarantine"},
+  {"question": "pills went missing from the vault", "evidence": "DEA Form 106"},
+  {"question": "whats teh credit for stuff thats about to expire", "evidence": "Short-dated (under 6 months to expiry)"},
+  {"question": "customer is ghosting us about the recall", "evidence": "do not reply again after 2"},
+  {"question": "boss wants to know if we can skip the practice recall this year", "evidence": "mock recall twice a year"},
+  {"question": "who can ok putting a held lot back on the shelf", "evidence": "Only QA may release"},
+  {"question": "how long is an RA good for and who signs off on big credits?", "evidence": ["valid for 14 calendar days", "Finance Director"]},
+  {"question": "can Macon keep controlled drugs and how often do we count schedule II?", "evidence": ["Macon may not receive", "Count frequency: Daily"]},
+  {"question": "insulin got too warm and QA rejected it, how long does the supplier have to answer us?", "evidence": "does not answer within 10 business days"},
+  {"question": "what temp does Humira need and what do we do if it shows up at 12 degrees?", "evidence": ["HUMIRA must be refrigerated at 36°F", "Above 10°C, up to 15°C"]}
+]

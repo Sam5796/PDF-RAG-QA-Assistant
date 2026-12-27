@@ -1,0 +1,12 @@
+[
+  {"question": "box showed up smashed, how long do we have to send it back?", "evidence": "Reason: Damaged on arrival"},
+  {"question": "new guy started in the vault, who gives him access?", "evidence": "Compliance approves every person"},
+  {"question": "a pharmacy suddenly wants ten times what they usually buy", "evidence": "unusually large"},
+  {"question": "system says 40 bottles of the strong stuff but I only count 38", "evidence": "recount with a second authorized employee"},
+  {"question": "how cold does the freezer room have to be?", "evidence": "Category: Frozen | Required range"},
+  {"question": "can we throw away the stuff that got too hot?", "evidence": "Do not discard it"},
+  {"question": "the lot is parked in the system and I can't ship it, who decides?", "evidence": "Only QA may release"},
+  {"question": "the maker pulled a really dangerous batch, how soon do I have to call customers?", "evidence": "Class: Class I |"},
+  {"question": "who got the wrong size bottles of Tensolar in september?", "evidence": "TCK-1002"},
+  {"question": "can Humira sit in my bag on a road trip?", "evidence": "period of up to 14 days"}
+]

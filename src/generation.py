@@ -170,3 +170,26 @@ def check_groundedness(checker, answer_text, docs):
         return "VERDICT: GROUNDED\nUNSUPPORTED:\n- none"
     return checker.invoke({"context": format_context(docs), "answer": answer_text})
 
+
+RELEVANCE_PROMPT = ChatPromptTemplate.from_template("""
+Can the question be answered from the sources below?
+
+- Say YES only if a source directly covers the situation in the question.
+- If the sources are only about a similar topic, say NO.
+Reply with one word: YES or NO.
+
+Sources:
+{context}
+
+Question: {question}
+""")
+
+
+def build_relevance_checker(llm):
+    return RELEVANCE_PROMPT | llm | StrOutputParser()
+
+
+# True if the sources really cover the question
+def has_answer(relevance_checker, question, docs):
+    reply = relevance_checker.invoke({"context": format_context(docs), "question": question})
+    return reply.strip().upper().startswith("YES")
