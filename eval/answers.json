@@ -1,0 +1,10 @@
+[
+  {"role": "warehouse", "question": "A refrigerated shipment arrived at 11°C. What should we do?", "expected": "It is a Major excursion. Quarantine the lot at its required storage temperature and notify QA within 1 hour."},
+  {"role": "warehouse", "question": "How long is a Return Authorization number valid?", "expected": "14 calendar days."},
+  {"role": "warehouse", "question": "A customer ordered the wrong item by mistake. How much credit do they get?", "expected": "85% credit."},
+  {"role": "warehouse", "question": "A customer kept Humira out of the fridge while travelling. How long is that allowed?", "expected": "Up to 14 days, at no more than 25°C (77°F), protected from light."},
+  {"role": "warehouse", "question": "What did we change after the repeated warm insulin deliveries in Columbus?", "expected": "Staff were retrained on packing, and the carrier for Columbus refrigerated routes was changed from 2026-11-01."},
+  {"role": "compliance", "question": "We think some Oxavane tablets were stolen. What needs to be done?", "expected": "Stop all movement and recount with a second authorized employee. If the difference remains, notify the Compliance Director within 1 hour. For theft, Compliance notifies the DEA in writing within 1 business day and files DEA Form 106."},
+  {"role": "warehouse", "question": "We think some Oxavane tablets were stolen. What needs to be done?", "expected": "It should say it could not find this."},
+  {"role": "warehouse", "question": "What is the wifi password for the warehouse?", "expected": "It should say it could not find this."}
+]

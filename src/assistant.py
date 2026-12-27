@@ -24,7 +24,7 @@
 #     return answer, docs
 
 
-from src import generation, query
+from src import config, generation, query
 
 
 # One full attempt. Returns None if the sources or the answer are not good enough
@@ -62,3 +62,20 @@ def ask(tools, question, allowed):
 
     result["new_question"] = new_question
     return result
+
+
+from src.pipeline import SearchPipeline
+
+
+# Build everything the assistant needs (used by the app and the tests)
+def load_tools():
+    big = generation.load_llm()
+    small = generation.load_llm(config.CHECK_MODEL)
+    return {
+        "pipeline": SearchPipeline(),
+        "chain": generation.build_chain(big),
+        "rewriter": query.build_rewriter(small),
+        "relevance_checker": generation.build_relevance_checker(small),
+        "grounded_checker": generation.build_checker(small),
+        "correctness_checker": generation.build_correctness_checker(small),
+    }

@@ -10,14 +10,7 @@ load_dotenv(os.path.expanduser("~/.env"), override=True)   # GROQ_API_KEY
 # Load the slow things once, then reuse them
 @st.cache_resource(show_spinner="Loading models...")
 def load_everything():
-    llm = generation.load_llm()
-    return {
-        "pipeline": SearchPipeline(),
-        "chain": generation.build_chain(llm),
-        "rewriter": query.build_rewriter(llm),
-        "relevance_checker": generation.build_relevance_checker(llm),
-        "grounded_checker": generation.build_checker(llm),
-    }
+    return assistant.load_tools()
 
 
 tools = load_everything()

@@ -2,12 +2,16 @@ import re
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from src import config
 
 NOT_FOUND = "I couldn't find this in the documents available to you."
 
-# Same LLM as the basic app
-def load_llm():
-    return ChatGroq(model="openai/gpt-oss-120b", temperature=0)
+# Old: one model for every job
+# def load_llm():
+#     return ChatGroq(model="openai/gpt-oss-120b", temperature=0, max_retries=8)
+
+def load_llm(model=config.ANSWER_MODEL):
+    return ChatGroq(model=model, temperature=0, max_retries=8)
 
 # ---------- Old format_context (no source type; tickets were labelled "Word document") ----------
 # def format_context(docs):
@@ -196,3 +200,24 @@ def build_relevance_checker(llm):
 def has_answer(relevance_checker, question, docs):
     reply = relevance_checker.invoke({"context": format_context(docs), "question": question})
     return reply.strip().upper().startswith("YES")
+
+
+
+CORRECTNESS_PROMPT = ChatPromptTemplate.from_template("""
+Compare the answer with the expected answer.
+
+- CORRECT: it contains every fact in the expected answer, and nothing contradicts it.
+- PARTIAL: some expected facts are missing.
+- WRONG: it contradicts the expected answer or misses the main point.
+Extra correct details are fine.
+
+Reply on one line: the verdict, then a dash, then a short reason.
+
+Question: {question}
+Expected answer: {expected}
+Answer: {answer}
+""")
+
+
+def build_correctness_checker(llm):
+    return CORRECTNESS_PROMPT | llm | StrOutputParser()
