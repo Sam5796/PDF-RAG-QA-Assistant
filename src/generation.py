@@ -178,11 +178,27 @@ def check_groundedness(checker, answer_text, docs):
     return checker.invoke({"context": format_context(docs), "answer": answer_text})
 
 
-RELEVANCE_PROMPT = ChatPromptTemplate.from_template("""
-Can the question be answered from the sources below?
+# Old: wanted one source to cover everything, rejected good sources
+# RELEVANCE_PROMPT = ChatPromptTemplate.from_template("""
+# Can the question be answered from the sources below?
 
-- Say YES only if a source directly covers the situation in the question.
-- If the sources are only about a similar topic, say NO.
+# - Say YES only if a source directly covers the situation in the question.
+# - If the sources are only about a similar topic, say NO.
+# Reply with one word: YES or NO.
+
+# Sources:
+# {context}
+
+# Question: {question}
+# """)
+
+RELEVANCE_PROMPT = ChatPromptTemplate.from_template("""
+Do the sources below contain the information needed to answer the question?
+
+- Read every source. The information may be split across several sources.
+- A general rule or procedure that applies to this case counts as YES,
+  even if it does not name the exact product.
+- Say NO if the sources are only about a different situation.
 Reply with one word: YES or NO.
 
 Sources:
@@ -202,22 +218,38 @@ def has_answer(relevance_checker, question, docs):
     return reply.strip().upper().startswith("YES")
 
 
+# Old: judged at a glance, missed absent facts
+# CORRECTNESS_PROMPT = ChatPromptTemplate.from_template("""
+# Compare the answer with the expected answer.
+
+# - CORRECT: it contains every fact in the expected answer, and nothing contradicts it.
+# - PARTIAL: some expected facts are missing.
+# - WRONG: it contradicts the expected answer or misses the main point.
+# Extra correct details are fine.
+
+# Reply on one line: the verdict, then a dash, then a short reason.
+
+# Question: {question}
+# Expected answer: {expected}
+# Answer: {answer}
+# """)
+
 
 CORRECTNESS_PROMPT = ChatPromptTemplate.from_template("""
-Compare the answer with the expected answer.
+Check the answer against the expected answer, one fact at a time.
 
-- CORRECT: it contains every fact in the expected answer, and nothing contradicts it.
-- PARTIAL: some expected facts are missing.
-- WRONG: it contradicts the expected answer or misses the main point.
-Extra correct details are fine.
-
-Reply on one line: the verdict, then a dash, then a short reason.
+1. List every separate fact in the expected answer. Include details such as
+   temperatures, times and names as their own facts.
+2. After each fact, write YES if the answer states it, or NO if it does not.
+3. On the last line, write one of these:
+   VERDICT: CORRECT   (every fact is YES)
+   VERDICT: PARTIAL   (at least one fact is NO)
+   VERDICT: WRONG     (the answer contradicts the expected answer)
 
 Question: {question}
 Expected answer: {expected}
 Answer: {answer}
 """)
-
 
 def build_correctness_checker(llm):
     return CORRECTNESS_PROMPT | llm | StrOutputParser()

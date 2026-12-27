@@ -17,9 +17,11 @@ for q in questions:
         "expected": q["expected"],
         "answer": result["answer"],
     })
-    if mark.strip().startswith("CORRECT"):
+        # Old: if mark.strip().startswith("CORRECT"):
+    if "VERDICT: CORRECT" in mark:
         correct += 1
     print("\n" + q["role"], ":", q["question"])
-    print("   ", mark)
+    print("ANSWER:", result["answer"])
+    print("MARKS:", mark)
 
 print("\nCORRECT:", correct, "out of", len(questions))

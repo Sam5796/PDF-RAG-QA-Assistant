@@ -32,7 +32,9 @@ def try_once(tools, search_text, question, allowed):
     docs = tools["pipeline"].search(search_text, allowed=allowed)
 
     # Check 1: do the sources cover the question?
+        # Check 1: do the sources cover the question?
     if not generation.has_answer(tools["relevance_checker"], question, docs):
+        print("   [rejected by check 1: sources do not match]")
         return None
 
     answer = generation.answer(tools["chain"], question, docs)
@@ -40,6 +42,7 @@ def try_once(tools, search_text, question, allowed):
     # Check 2: do the sources support the answer?
     verdict = generation.check_groundedness(tools["grounded_checker"], answer, docs)
     if "NOT_GROUNDED" in verdict:
+        print("   [rejected by check 2: answer not supported]")
         return None
 
     return {"answer": answer, "docs": docs, "verdict": verdict}
