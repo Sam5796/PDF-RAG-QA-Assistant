@@ -27,17 +27,38 @@
 from src import generation, query
 
 
-def ask(pipeline, chain, rewriter, relevance_checker, question, allowed=None):
+# One full attempt. Returns None if the sources or the answer are not good enough
+def try_once(tools, search_text, question, allowed):
+    docs = tools["pipeline"].search(search_text, allowed=allowed)
+
+    # Check 1: do the sources cover the question?
+    if not generation.has_answer(tools["relevance_checker"], question, docs):
+        return None
+
+    answer = generation.answer(tools["chain"], question, docs)
+
+    # Check 2: do the sources support the answer?
+    verdict = generation.check_groundedness(tools["grounded_checker"], answer, docs)
+    if "NOT_GROUNDED" in verdict:
+        return None
+
+    return {"answer": answer, "docs": docs, "verdict": verdict}
+
+
+def ask(tools, question, allowed):
+    new_question = None
+
     # First try: the employee's own words
-    docs = pipeline.search(question, allowed=allowed)
+    result = try_once(tools, question, question, allowed)
 
-    if not generation.has_answer(relevance_checker, question, docs):
-        # Second try: reword the question and search again
-        new_question = query.rewrite(rewriter, question)
-        print("   Sources did not match. Trying again with:", new_question)
-        docs = pipeline.search(new_question, allowed=allowed)
+    # Second try: the reworded question
+    if result is None:
+        new_question = query.rewrite(tools["rewriter"], question)
+        result = try_once(tools, new_question, question, allowed)
 
-        if not generation.has_answer(relevance_checker, question, docs):
-            return generation.NOT_FOUND, []
+    # Still nothing good enough: say so
+    if result is None:
+        result = {"answer": generation.NOT_FOUND, "docs": [], "verdict": ""}
 
-    return generation.answer(chain, question, docs), docs
+    result["new_question"] = new_question
+    return result

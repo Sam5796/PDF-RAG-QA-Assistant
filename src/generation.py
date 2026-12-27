@@ -1,3 +1,4 @@
+import re
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -138,7 +139,9 @@ def build_chain(llm):
 
 
 def answer(chain, question, docs):
-    return chain.invoke({"context": format_context(docs), "question": question})
+    text = chain.invoke({"context": format_context(docs), "question": question})
+    # The model sometimes writes 【1†L5-L7】 instead of [1]
+    return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)
 
 CHECK_PROMPT = ChatPromptTemplate.from_template("""
 You are checking an answer for groundedness.
