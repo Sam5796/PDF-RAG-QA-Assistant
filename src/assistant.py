@@ -29,7 +29,9 @@ from src import config, generation, query
 
 # One full attempt. Returns None if the sources or the answer are not good enough
 def try_once(tools, search_text, question, allowed):
-    docs = tools["pipeline"].search(search_text, allowed=allowed)
+        # Old: always the top 4
+    # docs = tools["pipeline"].search(search_text, allowed=allowed)
+    docs = tools["pipeline"].get_context(search_text, allowed=allowed)
 
     # Check 1: do the sources cover the question?
         # Check 1: do the sources cover the question?

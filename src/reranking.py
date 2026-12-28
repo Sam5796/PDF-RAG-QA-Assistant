@@ -18,4 +18,9 @@ def rerank(reranker, question, docs, k=4, boosts=None):
     if boosts:
         scores = [s + boosts.get(d.metadata.get("doc_type"), 0) for s, d in zip(scores, docs)]
     ranked = sorted(zip(docs, scores), key=lambda x: x[1], reverse=True)
-    return [d for d, s in ranked[:k]]
+        # Keep the score with each result, so we can use it later
+    results = []
+    for doc, score in ranked[:k]:
+        doc.metadata["score"] = float(score)
+        results.append(doc)
+    return results

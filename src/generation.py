@@ -196,10 +196,14 @@ RELEVANCE_PROMPT = ChatPromptTemplate.from_template("""
 Do the sources below contain the information needed to answer the question?
 
 - Read every source. The information may be split across several sources.
-- A general rule or procedure that applies to this case counts as YES,
-  even if it does not name the exact product.
+- A general rule, procedure or table row that applies to this case counts as YES,
+  even if it does not name the exact product or number.
+- If the question gives a number, check which range in the sources it falls into.
 - Say NO if the sources are only about a different situation.
-Reply with one word: YES or NO.
+
+Reply in exactly two lines:
+REASON: one short sentence that names the useful source, or says what is missing
+RESULT: YES or NO
 
 Sources:
 {context}
@@ -207,15 +211,16 @@ Sources:
 Question: {question}
 """)
 
-
+# prompt -> LLM -> text
 def build_relevance_checker(llm):
     return RELEVANCE_PROMPT | llm | StrOutputParser()
-
 
 # True if the sources really cover the question
 def has_answer(relevance_checker, question, docs):
     reply = relevance_checker.invoke({"context": format_context(docs), "question": question})
-    return reply.strip().upper().startswith("YES")
+    reply = reply.replace("*", "")
+    print("   [check 1]", reply.replace("\n", " "))
+    return "RESULT: YES" in reply
 
 
 # Old: judged at a glance, missed absent facts

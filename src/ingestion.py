@@ -335,10 +335,24 @@ def split_parent_child(docs, parent_size=1200, child_size=300):
     return parents, children
 
 
-# Replace each found child with its parent, keeping the order and dropping repeats
+# Old: lost the reranker's score
+# def to_parents(children, parents):
+#     ids = list(dict.fromkeys(c.metadata["parent_id"] for c in children))
+#     return [parents[i] for i in ids]
+
+# Replace each found child with its parent; the parent takes the score of its best child
 def to_parents(children, parents):
-    ids = list(dict.fromkeys(c.metadata["parent_id"] for c in children))
-    return [parents[i] for i in ids]
+    ids = []
+    found = []
+    for child in children:
+        parent_id = child.metadata["parent_id"]
+        if parent_id not in ids:
+            ids.append(parent_id)
+            parent = parents[parent_id]
+            parent.metadata["score"] = child.metadata["score"]
+            found.append(parent)
+    return found
+
 
 # 2.1 Contextual chunk headers: start each chunk's text with its document ID and title
 def add_chunk_context(chunks):

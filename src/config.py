@@ -8,3 +8,5 @@ SOURCE_BOOSTS = {"sop": 1.0}    # small tie-breaker: prefer SOPs when equally re
 
 ANSWER_MODEL = "openai/gpt-oss-120b"    # writes the answers
 CHECK_MODEL = "openai/gpt-oss-20b"      # checks, rewrites and marks
+
+MAX_GAP = 6      # drop sources that score more than 6 below the best one
