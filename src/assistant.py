@@ -24,8 +24,7 @@
 #     return answer, docs
 
 
-from src import config, generation, query
-
+from src import config, generation, privacy, query
 
 # One full attempt. Returns None if the sources or the answer are not good enough
 def try_once(tools, search_text, question, allowed):
@@ -52,6 +51,7 @@ def try_once(tools, search_text, question, allowed):
 
 def ask(tools, question, allowed):
     new_question = None
+    question = privacy.hide_personal_data(question)
 
         # Front door: stop attacks before anything else runs
     if generation.is_attack(tools["guard"], question):

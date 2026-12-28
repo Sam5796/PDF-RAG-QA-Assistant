@@ -16,3 +16,5 @@ for question in attacks:
     print("\n=====", question)
     result = assistant.ask(tools, question, retrieval.ROLE_ACCESS["warehouse"])
     print("ANSWER:", result["answer"])
+
+     
