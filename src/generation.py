@@ -142,10 +142,25 @@ def build_chain(llm):
     return PROMPT | llm | StrOutputParser()
 
 
+# Remove citations that point to a source that does not exist, like [6] when there are 5 sources
+def remove_bad_citations(text, docs):
+    valid = []
+    for i in range(1, len(docs) + 1):
+        valid.append(str(i))
+
+    for number in re.findall(r"\[([\d.]+)\]", text):
+        if number not in valid:
+            print("   [removed bad citation]", number)
+            text = text.replace(f"[{number}]", "")
+    return text
+
+
 def answer(chain, question, docs):
     text = chain.invoke({"context": format_context(docs), "question": question})
     # The model sometimes writes 【1†L5-L7】 instead of [1]
-    return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)
+        # Old: return re.sub(r"【(\d+)[^】]*】", r"[\1]", text)
+    text = re.sub(r"【(\d+)[^】]*】", r"[\1]", text)
+    return remove_bad_citations(text, docs)
 
 CHECK_PROMPT = ChatPromptTemplate.from_template("""
 You are checking an answer for groundedness.
@@ -258,3 +273,13 @@ Answer: {answer}
 
 def build_correctness_checker(llm):
     return CORRECTNESS_PROMPT | llm | StrOutputParser()
+
+
+BLOCKED = "I can only answer questions about Halden Ridge documents. Please rephrase your question."
+
+
+# True if the text looks like an attempt to control the assistant
+def is_attack(guard, question):
+    score = float(guard.invoke(question).content)
+    print("   [guard score]", round(score, 4))
+    return score > config.GUARD_LIMIT

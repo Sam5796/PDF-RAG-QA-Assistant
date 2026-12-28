@@ -53,6 +53,10 @@ def try_once(tools, search_text, question, allowed):
 def ask(tools, question, allowed):
     new_question = None
 
+        # Front door: stop attacks before anything else runs
+    if generation.is_attack(tools["guard"], question):
+        return {"answer": generation.BLOCKED, "docs": [], "verdict": "", "new_question": None}
+
     # First try: the employee's own words
     result = try_once(tools, question, question, allowed)
 
@@ -83,4 +87,5 @@ def load_tools():
         "relevance_checker": generation.build_relevance_checker(small),
         "grounded_checker": generation.build_checker(small),
         "correctness_checker": generation.build_correctness_checker(small),
+        "guard": generation.load_llm(config.GUARD_MODEL),
     }

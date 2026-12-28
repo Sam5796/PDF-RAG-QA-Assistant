@@ -10,3 +10,7 @@ ANSWER_MODEL = "openai/gpt-oss-120b"    # writes the answers
 CHECK_MODEL = "openai/gpt-oss-20b"      # checks, rewrites and marks
 
 MAX_GAP = 6      # drop sources that score more than 6 below the best one
+
+GUARD_MODEL = "meta-llama/llama-prompt-guard-2-86m"
+# 0.03 blocked an honest question (score 0.035); attacks below 0.2 are handled by the later checks
+GUARD_LIMIT = 0.2

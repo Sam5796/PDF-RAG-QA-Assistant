@@ -14,3 +14,4 @@ for q in questions[:8]:
         if q["evidence"] in doc.page_content:
             mark = "<-- has the answer"
         print("  ", score, "|", doc.metadata["doc_id"], "|", len(doc.page_content), "characters", mark)
+        
