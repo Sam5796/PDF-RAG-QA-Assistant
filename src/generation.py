@@ -128,6 +128,9 @@ Rules:
   "I couldn't find this in the documents available to you."
 - Do not use outside knowledge.
 - Be concise. Use short numbered steps if the answer is a procedure.
+- Never add a step or detail that is not in the sources, even if it sounds sensible.
+- End every step or fact with the number of the source it came from, like [1].
+- Use only the source numbers shown in the context. Never use section numbers from inside a document.
 
 Sources:
 {context}
